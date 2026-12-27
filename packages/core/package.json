@@ -1,0 +1,25 @@
+{
+  "name": "@segsafe-cli/core",
+  "version": "0.1.0",
+  "description": "Pure, runtime-agnostic HL7 v2 de-identification engine for the US HIPAA baseline policy.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "policies"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

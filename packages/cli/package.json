@@ -1,0 +1,24 @@
+{
+  "name": "segsafe-cli",
+  "version": "0.1.0",
+  "description": "Offline HL7 v2 de-identification CLI with a bundled US HIPAA baseline policy.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "segsafe-cli": "./dist/segsafe-cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@segsafe-cli/core": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

@@ -1,4 +1,4 @@
-# segsafe
+# segsafe-cli
 
 Offline, zero-runtime-dependency HL7 v2 de-identification CLI with a bundled US HIPAA baseline policy.
 
@@ -12,7 +12,7 @@ Requires Node.js `>=22.0.0`.
 ## Install
 
 ```bash
-npm install -g segsafe
+npm install -g segsafe-cli
 ```
 
 Or run from a checkout after building:
@@ -45,13 +45,13 @@ Use `$HOME/.zshrc` for zsh. Then open a new shell or reload your profile.
 You can also skip `npm link` and run the built CLI directly from the repository root:
 
 ```bash
-node packages/cli/dist/segsafe.js synth --count 1
+node packages/cli/dist/segsafe-cli.js synth --count 1
 ```
 
 Or use an absolute path from any directory:
 
 ```bash
-node "$HOME/path/to/segsafe/packages/cli/dist/segsafe.js" synth --count 1
+node "$HOME/path/to/segsafe-cli/packages/cli/dist/segsafe-cli.js" synth --count 1
 ```
 
 ## Commands
@@ -59,7 +59,7 @@ node "$HOME/path/to/segsafe/packages/cli/dist/segsafe.js" synth --count 1
 ### `scrub`
 
 ```bash
-segsafe scrub <input|-> [--out <file> | --out-dir <dir>] [--reference-year <YYYY>] [--json]
+segsafe-cli scrub <input|-> [--out <file> | --out-dir <dir>] [--reference-year <YYYY>] [--json]
 ```
 
 De-identifies one file, standard input (`-`), or a directory of top-level `.hl7`/`.txt` files.
@@ -73,15 +73,15 @@ De-identifies one file, standard input (`-`), or a directory of top-level `.hl7`
 Examples:
 
 ```bash
-segsafe scrub patient.hl7 --out patient.deid.hl7
-segsafe scrub inbox/ --out-dir deidentified/ --reference-year 2030
-cat message.hl7 | segsafe scrub - --json
+segsafe-cli scrub patient.hl7 --out patient.deid.hl7
+segsafe-cli scrub inbox/ --out-dir deidentified/ --reference-year 2030
+cat message.hl7 | segsafe-cli scrub - --json
 ```
 
 ### `validate`
 
 ```bash
-segsafe validate <input|-> [--json]
+segsafe-cli validate <input|-> [--json]
 ```
 
 Validates HL7 v2 structural syntax (MSH header, delimiters, encoding characters, segment identifiers). Exits `0` when valid and `1` when invalid.
@@ -108,15 +108,15 @@ Validation checks syntax only and does not validate policy signatures or de-iden
 ### `synth`
 
 ```bash
-segsafe synth --count <1-5> [--out <file>]
+segsafe-cli synth --count <1-5> [--out <file>]
 ```
 
 Emits 1–5 standalone synthetic `ADT^A01` / `ORU^R01` fixtures containing no real patient data. Fixtures alternate by position: odd-numbered fixtures (1, 3, 5) are `ADT^A01`, and even-numbered fixtures (2, 4) are `ORU^R01`. Use them for smoke tests:
 
 ```bash
-segsafe synth --count 2 --out fixtures.hl7
-segsafe validate fixtures.hl7
-segsafe scrub fixtures.hl7 --out fixtures.deid.hl7
+segsafe-cli synth --count 2 --out fixtures.hl7
+segsafe-cli validate fixtures.hl7
+segsafe-cli scrub fixtures.hl7 --out fixtures.deid.hl7
 ```
 
 #### `ADT^A01` fixture contents
@@ -161,4 +161,3 @@ All values are synthetic. Scrubbing redacts the patient identifiers, addresses, 
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).
-# segsafe-cli
