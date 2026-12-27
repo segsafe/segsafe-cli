@@ -55,7 +55,8 @@ function applyObxRule(
   referenceYear: number,
   metrics: ScrubMetrics,
 ): void {
-  const valueIndex = logicalFieldIndex(name, rule.field);
+  const valueField = policy.obx?.valueField ?? rule.field;
+  const valueIndex = logicalFieldIndex(name, valueField);
   const value = parts[valueIndex] ?? '';
   if (value.length === 0) {
     return;
