@@ -4,3 +4,5 @@ coverage/
 *.tgz
 *.log
 .DS_Store
+# Ignore documentation folder - temporary solution until we need to include it in the package
+docs/

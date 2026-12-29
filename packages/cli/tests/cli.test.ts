@@ -87,6 +87,48 @@ describe('segsafe-cli CLI', () => {
     expect(readFileSync(join(outDir, 'input.hl7'), 'utf8')).toContain('[REDACTED]');
   });
 
+  it('validates multiple HL7 messages read from a file', () => {
+    const dir = tempDir('validate-multi');
+    const input = join(dir, 'multi.hl7');
+    const [adt, oru] = generateSynthFixtures(2);
+    writeFileSync(input, `${adt}\r${oru}`, 'utf8');
+
+    const text = run(['validate', input]);
+    expect(text.status).toBe(0);
+    expect(text.stdout).toContain('(2 messages)');
+
+    const json = run(['validate', input, '--json']);
+    expect(json.status).toBe(0);
+    const report = JSON.parse(json.stdout);
+    expect(report.valid).toBe(true);
+    expect(report.messageCount).toBe(2);
+  });
+
+  it('scrubs multi-message files via --out and --out-dir', () => {
+    const dir = tempDir('multi-file');
+    const [adt, oru] = generateSynthFixtures(2);
+    const input = join(dir, 'multi.hl7');
+    const outFile = join(dir, 'nested', 'multi.hl7');
+    writeFileSync(input, `${adt}\r${oru}`, 'utf8');
+
+    const outResult = run(['scrub', input, '--out', outFile]);
+    expect(outResult.status).toBe(0);
+    const outText = readFileSync(outFile, 'utf8');
+    expect(outText.match(/MSH\|/g)).toHaveLength(2);
+    expect(outText).toContain('[REDACTED]');
+    expect(outText).not.toContain('SYNTHETIC^PATIENT');
+
+    const outDir = join(dir, 'outdir');
+    const dirResult = run(['scrub', input, '--out-dir', outDir]);
+    expect(dirResult.status).toBe(0);
+    const dirText = readFileSync(join(outDir, 'multi.hl7'), 'utf8');
+    expect(dirText).toBe(outText);
+
+    const validate = run(['validate', outFile]);
+    expect(validate.status).toBe(0);
+    expect(validate.stdout).toContain('(2 messages)');
+  });
+
   it('scrubs directory inputs lexicographically and filters extensions', () => {
     const dir = tempDir('directory');
     const inputDir = join(dir, 'in');
@@ -94,7 +136,7 @@ describe('segsafe-cli CLI', () => {
     mkdirSync(inputDir);
     const fixtures = generateSynthFixtures(2);
     writeFileSync(join(inputDir, 'b.hl7'), fixtures[1], 'utf8');
-    writeFileSync(join(inputDir, 'a.txt'), fixtures[0], 'utf8');
+    writeFileSync(join(inputDir, 'a.txt'), `${fixtures[0]}\r${fixtures[1]}`, 'utf8');
     writeFileSync(join(inputDir, 'skip.json'), fixtures[0], 'utf8');
 
     const result = run(['scrub', inputDir, '--out-dir', outDir, '--json']);
@@ -108,6 +150,14 @@ describe('segsafe-cli CLI', () => {
     expect(existsSync(join(outDir, 'a.txt'))).toBe(true);
     expect(existsSync(join(outDir, 'b.hl7'))).toBe(true);
     expect(existsSync(join(outDir, 'skip.json'))).toBe(false);
+
+    const aOutput = readFileSync(join(outDir, 'a.txt'), 'utf8');
+    expect(aOutput.match(/MSH\|/g)).toHaveLength(2);
+    expect(aOutput).toContain('[REDACTED]');
+    expect(aOutput).not.toContain('SYNTHETIC^PATIENT');
+    const aValidation = run(['validate', join(outDir, 'a.txt')]);
+    expect(aValidation.status).toBe(0);
+    expect(aValidation.stdout).toContain('(2 messages)');
   });
 
   it('returns exit code 2 for invalid arguments and conflicts', () => {

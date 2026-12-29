@@ -129,7 +129,7 @@ describe('scrubMessage', () => {
   it('accepts an in-memory custom policy without hardcoded rules', () => {
     const policy: Policy = {
       id: 'custom-test',
-      name: 'Custom Test Policy',
+      framework: 'Custom Test Policy',
       jurisdiction: 'TEST',
       version: '0.0.1',
       redactionToken: '***',
@@ -151,6 +151,27 @@ describe('scrubMessage', () => {
     expect(result.output.split('\n')).toHaveLength(2);
     expect(result.metrics.rulesFired).toBeGreaterThan(5);
     expect(validateMessage(result.output).valid).toBe(true);
+  });
+
+  it('scrubs CR-concatenated and MLLP-framed multi-message payloads', () => {
+    const [adt, oru] = generateSynthFixtures(2);
+    const payloads = [
+      `${adt}\r${oru}`,
+      `\u000b${adt}\r\u001c\r\u000b${oru}\r\u001c\r`,
+    ];
+
+    for (const payload of payloads) {
+      const result = scrubMessage(payload, hipaaBaseline);
+
+      expect(result.output.split('\n')).toHaveLength(2);
+      expect(result.output).not.toContain('\u000b');
+      expect(result.output).not.toContain('\u001c');
+      expect(result.output).not.toContain('SYNTHETIC^PATIENT');
+      expect(result.metrics.rulesFired).toBeGreaterThan(5);
+      const validation = validateMessage(result.output);
+      expect(validation.valid).toBe(true);
+      expect(validation.messageCount).toBe(2);
+    }
   });
 
   it('rejects invalid reference years and handles empty input', () => {
