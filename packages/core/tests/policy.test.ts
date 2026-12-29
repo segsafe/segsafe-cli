@@ -241,6 +241,23 @@ describe('Z segment policy handling', () => {
       expect(result.metrics.warnings).toEqual([]);
     }
   });
+
+  it('applies explicit rules to mapped Z segments without unmapped handling', () => {
+    const policy = minimalPolicy({
+      zSegments: { unmappedAction: 'remove', warn: true },
+      rules: [
+        { id: 'zxx-2-redact', segment: 'ZXX', field: 2, action: 'redact' },
+        { id: 'zxx-3-shift', segment: 'ZXX', field: 3, action: 'shift-date' },
+      ],
+    });
+    const message = [header(), `ZXX|KEEP|SECRET|${DATE_VALUE}`].join('\r');
+    const result = scrubMessage(message, policy, { referenceYear: REFERENCE_YEAR });
+
+    expect(result.output).toContain(`ZXX|KEEP|***|${SHIFTED_DATE}`);
+    expect(result.metrics.rulesFired).toBe(2);
+    expect(result.metrics.unmappedZSegments).toBe(0);
+    expect(result.metrics.warnings).toEqual([]);
+  });
 });
 
 describe('custom policy replacements', () => {
